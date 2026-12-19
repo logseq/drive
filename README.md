@@ -237,3 +237,46 @@ arbitrary text. Semantic-only commands (`ext`, `toggle`, `value`, `submit`,
 
 See [protocol and API migrations](docs/api-migrations.md) before updating
 a custom driver or implementing a native host.
+
+## Development
+
+This repository uses the fixed Logseq OCaml toolchain below. Do not upgrade
+these tools independently. Any toolchain change requires explicit coordinated
+approval across the Logseq OCaml repositories, then refresh `toolchain.env`,
+CI, any lockfiles, docs and caches together and rerun the build and test suite.
+
+- OCaml compiler 5.5.2
+- opam CLI 2.6.1
+- Dune 3.24.2
+
+This native OCaml library and CLI does not use Melange, js_of_ocaml,
+`js_of_ocaml-compiler`, `js_of_ocaml-ppx`, `dune-build-info` or
+`dune-configurator`. It has no checked-in opam lockfile or OCaml CI lane, so
+`toolchain.env` and `scripts/check-toolchain.sh` are the local drift guard. The
+Apple compile workflow uses Xcode and Python only and does not run the OCaml
+toolchain.
+
+Install opam CLI 2.6.1, then create a fresh local switch and pin the build tools
+before installing dependencies:
+
+```sh
+opam switch create . --no-install --yes --packages=ocaml-base-compiler.5.5.2,dune.3.24.2
+eval "$(opam env)"
+opam install . --deps-only --with-test --yes
+./scripts/check-toolchain.sh
+```
+
+The switch creation pins every build tool with `--no-install`, so local packages
+cannot auto-install against floating tools. If dependency solving proposes
+changing any pinned tool, stop instead of upgrading and adjust the coordinated
+toolchain first. The `-p` package flag implies the release profile. Build and
+test:
+
+```sh
+dune build -p drive @install -j2
+dune runtest -p drive -j2
+```
+
+The test target requires a `lui` build whose `Lui_app` event API matches this
+checkout. If the installed `lui` package is older, the tests fail in
+`test/demo_app.ml` until a matching `lui` revision is used.
