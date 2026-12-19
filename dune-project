@@ -11,7 +11,6 @@
  (license MIT)
  (depends
   (ocaml (= 5.5.2))
-  (dune (= 3.24.2))
   lui
   yojson
   base64
