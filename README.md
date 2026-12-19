@@ -5,6 +5,8 @@ mount a real LUI app (view + reducer), replay the emitted patch ops into a
 queryable node tree, inject host events, and assert on the UI state. No
 platform host required; tests run in microseconds.
 
+Build with opam 2.6.1 and the versions pinned in `dune-project`.
+
 Three ways to drive:
 
 - **In-process** (`Drive.Session`): mount an app against a recording
